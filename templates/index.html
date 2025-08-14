@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Intelligence Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header"><h3>Threat Intel</h3></div>
+            <ul>
+                <li class="nav-link active" data-target="scan-domain-dashboard">
+                    <div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"></path><path d="M7 3.34V5a3 3 0 0 0 3 3v0a2 2 0 0 1 2 2v0c0 1.1.9 2 2 2v0a2 2 0 0 0 2-2v0c0-1.1.9-2 2-2h2.17"></path><path d="M11 21.95V18a2 2 0 0 0-2-2v0a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"></path><circle cx="12" cy="12" r="10"></circle></svg>
+                        <span>Analisar Domínio</span>
+                    </div>
+                </li>
+                <li class="nav-link" data-target="search-domain-dashboard">
+                    <div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <span>Pesquisar Domínio</span>
+                    </div>
+                </li>
+                <li class="nav-link" data-target="hash-dashboard">
+                    <div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <span>Pesquisar Hash</span>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+        <main class="content">
+            <section id="scan-domain-dashboard" class="dashboard-page active">
+                <div class="hero-header">
+                    <h1>Análise de Domínio (Novo Scan)</h1>
+                    <p>Submeta um domínio para uma nova análise completa de segurança.</p>
+                </div>
+                <div class="search-container">
+                    <form id="scan-domain-form">
+                        <input type="text" id="scan-domain-input" placeholder="Inserir domínio (ex: google.com)" required>
+                        <button type="submit">Analisar</button>
+                    </form>
+                </div>
+                <div id="scan-domain-results-area" class="results-area hidden">
+                    <div id="scan-domain-loading" class="loading-indicator hidden">
+                        <div class="spinner"></div>
+                        <p>A processar, isto pode demorar um minuto...</p>
+                    </div>
+                    <div id="scan-domain-report-window" class="report-window hidden"></div>
+                </div>
+            </section>
+
+            <section id="search-domain-dashboard" class="dashboard-page">
+                 <div class="hero-header">
+                   <h1>Pesquisar Scans de Domínio</h1>
+                   <p>Pesquise por análises já existentes sobre um domínio específico.</p>
+                 </div>
+                 <div class="search-container">
+                   <form id="search-domain-form">
+                       <input type="text" id="search-domain-input" placeholder="Inserir domínio (ex: google.com)" required>
+                       <button type="submit">Pesquisar</button>
+                   </form>
+                 </div>
+                 <div id="search-domain-results-area" class="results-area hidden">
+                   <div id="search-domain-loading" class="loading-indicator hidden">
+                       <div class="spinner"></div>
+                       <p>A pesquisar...</p>
+                   </div>
+                   <div class="results-header hidden">
+                       <div class="filter-group">
+                           <div class="filter-container">
+                               <label class="filter-switch">
+                                   <input type="checkbox" id="domain-unique-filter">
+                                   <span class="slider"></span>
+                               </label>
+                               <span>Resultados únicos</span>
+                           </div>
+                           <div class="filter-container">
+                                <select id="domain-protocol-filter" class="protocol-filter">
+                                    <option value="all" selected>Todos os Protocolos</option>
+                                    <option value="https">Apenas HTTPS</option>
+                                    <option value="http">Apenas HTTP</option>
+                                </select>
+                           </div>
+                           <div class="filter-container">
+                               <label class="filter-switch">
+                                   <input type="checkbox" id="domain-simplify-url-filter">
+                                   <span class="slider"></span>
+                               </label>
+                               <span>Simplificar URLs</span>
+                           </div>
+                       </div>
+                       <button id="check-domain-status-btn" class="button-secondary">Verificar Status</button>
+                   </div>
+                   <div id="search-domain-result-container" class="card hidden"></div>
+                 </div>
+            </section>
+
+            <section id="hash-dashboard" class="dashboard-page">
+                 <div class="hero-header">
+                    <h1>Busca por Hash</h1>
+                    <p>Pesquise por hashes de ficheiros (MD5, SHA1, SHA256) na base de dados do urlscan.io.</p>
+                </div>
+                <div class="search-container">
+                    <form id="hash-form">
+                        <input type="text" id="hash-input" placeholder="Inserir Hash" required>
+                        <button type="submit">Buscar</button>
+                    </form>
+                </div>
+                 <div id="hash-results-area" class="results-area hidden">
+                    <div id="hash-loading" class="loading-indicator hidden">
+                        <div class="spinner"></div>
+                        <p>Buscando...</p>
+                    </div>
+                    <div class="results-header hidden">
+                       <div class="filter-group">
+                           <div class="filter-container">
+                               <label class="filter-switch">
+                                   <input type="checkbox" id="hash-unique-filter">
+                                   <span class="slider"></span>
+                               </label>
+                               <span>Resultados únicos</span>
+                           </div>
+                           <div class="filter-container">
+                                <select id="hash-protocol-filter" class="protocol-filter">
+                                    <option value="all" selected>Todos os Protocolos</option>
+                                    <option value="https">Apenas HTTPS</option>
+                                    <option value="http">Apenas HTTP</option>
+                                </select>
+                           </div>
+                           <div class="filter-container">
+                               <label class="filter-switch">
+                                   <input type="checkbox" id="hash-simplify-url-filter">
+                                   <span class="slider"></span>
+                               </label>
+                               <span>Simplificar URLs</span>
+                           </div>
+                       </div>
+                       <button id="check-hash-status-btn" class="button-secondary">Verificar Status</button>
+                    </div>
+                    <div id="hash-result-container" class="card hidden"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
