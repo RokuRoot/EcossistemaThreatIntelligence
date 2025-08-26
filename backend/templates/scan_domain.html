@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Analisar Domínio{% endblock %}
+
+{% block content %}
+<section id="scan-domain-dashboard">
+    <div class="hero-header">
+        <h1>Análise de Domínio (Novo Scan)</h1>
+        <p>Submeta um domínio para uma nova análise completa de segurança.</p>
+    </div>
+    <div class="search-container">
+        <form id="scan-domain-form">
+            <input type="text" id="scan-domain-input" placeholder="Inserir domínio (ex: google.com)" required>
+            <button type="submit">Analisar</button>
+        </form>
+    </div>
+    <div id="scan-domain-results-area" class="results-area hidden">
+        <div id="scan-domain-loading" class="loading-indicator hidden">
+            <div class="spinner"></div>
+            <p>A processar, isto pode demorar um minuto...</p>
+        </div>
+        <div id="scan-domain-report-window" class="report-window hidden"></div>
+    </div>
+</section>
+{% endblock %}

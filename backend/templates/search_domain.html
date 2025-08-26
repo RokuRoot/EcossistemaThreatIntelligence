@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}Pesquisar Domínio{% endblock %}
+
+{% block content %}
+<section id="search-domain-dashboard">
+    <div class="hero-header">
+       <h1>Pesquisar Scans de Domínio</h1>
+       <p>Pesquise por análises já existentes sobre um domínio específico.</p>
+    </div>
+    <div class="search-container">
+       <form id="search-domain-form">
+           <input type="text" id="search-domain-input" placeholder="Inserir domínio (ex: google.com)" required>
+           <button type="submit">Pesquisar</button>
+       </form>
+    </div>
+    <div id="search-domain-results-area" class="results-area hidden">
+       <div id="search-domain-loading" class="loading-indicator hidden">
+           <div class="spinner"></div>
+           <p>A pesquisar...</p>
+       </div>
+       <div class="results-header hidden">
+           <div class="filter-group">
+               <div class="filter-container">
+                   <label class="filter-switch">
+                       <input type="checkbox" id="domain-unique-filter">
+                       <span class="slider"></span>
+                   </label>
+                   <span>Resultados únicos</span>
+               </div>
+               <div class="filter-container">
+                    <select id="domain-protocol-filter" class="protocol-filter">
+                        <option value="all" selected>Todos os Protocolos</option>
+                        <option value="https">Apenas HTTPS</option>
+                        <option value="http">Apenas HTTP</option>
+                    </select>
+               </div>
+           </div>
+           <button id="check-domain-status-btn" class="button-secondary">Verificar Status</button>
+       </div>
+       <div id="search-domain-result-container" class="card hidden"></div>
+    </div>
+</section>
+{% endblock %}

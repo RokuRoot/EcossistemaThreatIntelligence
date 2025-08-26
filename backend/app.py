@@ -1,29 +1,18 @@
-# Ficheiro: app.py (VERSÃO COM PASTA UrlScan)
+# Ficheiro: backend/app.py
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, jsonify, request, render_template, redirect, url_for
+from flask_cors import CORS # <-- 1. IMPORTAR CORS
 import requests
-
-# Desativa avisos de SSL Inseguro (apenas para ambiente de desenvolvimento)
 from urllib3.exceptions import InsecureRequestWarning
+from UrlScan import scan_tool_logic, hash_search_logic, domain_search_logic
+
 requests.packages.urllib3.disable_warnings(category=InsecureRequestWarning)
 
-# --- IMPORTAÇÃO ATUALIZADA ---
-# Agora importamos os módulos a partir do nosso novo pacote "UrlScan"
-from UrlScan import scan_tool_logic
-from UrlScan import hash_search_logic
-from UrlScan import domain_search_logic
-
-
 app = Flask(__name__)
+CORS(app) # <-- 2. APLICAR CORS A TODA A APLICAÇÃO
 
-@app.route("/")
-def index():
-    return render_template("index.html")
 
-# --- NENHUMA OUTRA ALTERAÇÃO É NECESSÁRIA NO RESTO DO FICHEIRO ---
-# Todas as rotas de API continuam a funcionar como antes, pois os
-# nomes das funções (ex: scan_tool_logic.run_full_scan) permanecem os mesmos.
-
+# --- APIs (sem alterações) ---
 @app.route("/api/scan", methods=["POST"])
 def perform_scan():
     data = request.get_json()
@@ -74,4 +63,4 @@ def check_url_status():
         return jsonify({"error": "Request Error"})
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5000) # Definimos a porta para 5000

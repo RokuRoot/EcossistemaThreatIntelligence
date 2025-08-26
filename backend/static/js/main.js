@@ -1,21 +1,13 @@
-// Ficheiro: static/js/main.js
+// Ficheiro: static/js/main.js (VERSÃO COM ESTADO SALVO)
 
 document.addEventListener('DOMContentLoaded', () => {
-    // --- LÓGICA DE NAVEGAÇÃO DA SPA ---
-    const navLinks = document.querySelectorAll('.nav-link');
-    const pages = document.querySelectorAll('.dashboard-page');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            const targetId = link.dataset.target;
-            const targetPage = document.getElementById(targetId);
-            if (targetPage) {
-                pages.forEach(page => page.classList.remove('active'));
-                navLinks.forEach(nav => nav.classList.remove('active'));
-                targetPage.classList.add('active');
-                link.classList.add('active');
-            }
+    // --- LÓGICA DO MENU EXPANSÍVEL ---
+    const dropdownToggle = document.querySelector('.nav-dropdown-toggle');
+    if (dropdownToggle) {
+        dropdownToggle.addEventListener('click', () => {
+            dropdownToggle.parentElement.classList.toggle('open');
         });
-    });
+    }
 
     // --- PAINEL 1: ANALISAR DOMÍNIO ---
     const scanDomainForm = document.getElementById('scan-domain-form');
@@ -68,8 +60,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const resultsHeader = resultsArea.querySelector('.results-header');
         const uniqueFilter = document.getElementById('domain-unique-filter');
         const protocolFilter = document.getElementById('domain-protocol-filter');
-        const simplifyUrlFilter = document.getElementById('domain-simplify-url-filter');
         const checkStatusBtn = document.getElementById('check-domain-status-btn');
+
+        const savedDomainData = sessionStorage.getItem('domainSearchResults');
+        if (savedDomainData) {
+            storedDomainResults = JSON.parse(savedDomainData);
+            displayDomainSearchResults();
+            resultsArea.classList.remove('hidden');
+            resultsHeader.classList.remove('hidden');
+            resultContainer.classList.remove('hidden');
+        }
 
         searchDomainForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -82,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
             resultsHeader.classList.add('hidden');
             uniqueFilter.checked = false;
             protocolFilter.value = 'all';
-            simplifyUrlFilter.checked = false;
 
             try {
                 const response = await fetch('/api/domain_search', {
@@ -94,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
                 if (response.ok) {
                     storedDomainResults = data.results || [];
+                    sessionStorage.setItem('domainSearchResults', JSON.stringify(storedDomainResults));
                     displayDomainSearchResults();
                     if(storedDomainResults.length > 0) {
                         resultsHeader.classList.remove('hidden');
@@ -112,7 +112,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         uniqueFilter.addEventListener('change', () => displayDomainSearchResults());
         protocolFilter.addEventListener('change', () => displayDomainSearchResults());
-        simplifyUrlFilter.addEventListener('change', () => displayDomainSearchResults());
         checkStatusBtn.addEventListener('click', () => checkAllUrlStatus('search-domain-result-container', checkStatusBtn));
     }
 
@@ -127,8 +126,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const resultsHeader = hashResultsArea.querySelector('.results-header');
         const uniqueFilter = document.getElementById('hash-unique-filter');
         const protocolFilter = document.getElementById('hash-protocol-filter');
-        const simplifyUrlFilter = document.getElementById('hash-simplify-url-filter');
         const checkStatusBtn = document.getElementById('check-hash-status-btn');
+
+        const savedHashData = sessionStorage.getItem('hashSearchResults');
+        if (savedHashData) {
+            storedHashResults = JSON.parse(savedHashData);
+            displayHashResults();
+            hashResultsArea.classList.remove('hidden');
+            resultsHeader.classList.remove('hidden');
+            hashResultContainer.classList.remove('hidden');
+        }
 
         hashForm.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -141,7 +148,6 @@ document.addEventListener('DOMContentLoaded', () => {
             resultsHeader.classList.add('hidden');
             uniqueFilter.checked = false;
             protocolFilter.value = 'all';
-            simplifyUrlFilter.checked = false;
 
             try {
                 const response = await fetch('/api/hash_search', {
@@ -153,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
                 if (response.ok) {
                     storedHashResults = data.results || [];
+                    sessionStorage.setItem('hashSearchResults', JSON.stringify(storedHashResults));
                     displayHashResults();
                     if (storedHashResults.length > 0) {
                         resultsHeader.classList.remove('hidden');
@@ -171,22 +178,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         uniqueFilter.addEventListener('change', () => displayHashResults());
         protocolFilter.addEventListener('change', () => displayHashResults());
-        simplifyUrlFilter.addEventListener('change', () => displayHashResults());
         checkStatusBtn.addEventListener('click', () => checkAllUrlStatus('hash-result-container', checkStatusBtn));
     }
 
     // --- FUNÇÕES AUXILIARES ---
-
-    function simplifyUrl(url) {
-        if (!url) return 'N/A';
-        return url.replace(/^(https?:\/\/)?(www\.)?/, '');
-    }
-
     function displayDomainSearchResults() {
         const container = document.getElementById('search-domain-result-container');
         const uniqueFilter = document.getElementById('domain-unique-filter');
         const protocolFilter = document.getElementById('domain-protocol-filter');
-        const simplifyFilter = document.getElementById('domain-simplify-url-filter');
         container.innerHTML = '';
         let resultsToDisplay = storedDomainResults;
 
@@ -208,14 +207,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultsToDisplay.length > 0) {
             const table = document.createElement('table');
             table.className = 'result-table';
-            table.innerHTML = `<thead><tr><th>URL</th><th>Data</th><th>País</th><th>Status</th></tr></thead>`;
+            table.innerHTML = `<thead><tr><th>URL Completa</th><th>Data</th><th>País</th><th>Status</th></tr></thead>`;
             const tbody = document.createElement('tbody');
             resultsToDisplay.forEach(item => {
                 const row = document.createElement('tr');
                 const page = item.page;
                 const date = new Date(item.task.time).toLocaleString('pt-BR');
-                const displayUrl = simplifyFilter.checked ? simplifyUrl(item.task.url) : (item.task.url || 'N/A');
-                row.innerHTML = `<td>${displayUrl}</td><td>${date}</td><td>${page.country || 'N/A'}</td><td class="status-cell" data-url="${item.task.url}"></td>`;
+                row.innerHTML = `<td><a href="${item.task.reportURL}" target="_blank">${item.task.url || 'N/A'}</a></td><td>${date}</td><td>${page.country || 'N/A'}</td><td class="status-cell" data-url="${item.task.url}"></td>`;
                 tbody.appendChild(row);
             });
             table.appendChild(tbody);
@@ -229,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('hash-result-container');
         const uniqueFilter = document.getElementById('hash-unique-filter');
         const protocolFilter = document.getElementById('hash-protocol-filter');
-        const simplifyFilter = document.getElementById('hash-simplify-url-filter');
         container.innerHTML = '';
         let resultsToDisplay = storedHashResults;
         
@@ -251,14 +248,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultsToDisplay.length > 0) {
             const table = document.createElement('table');
             table.className = 'result-table';
-            table.innerHTML = `<thead><tr><th>URL</th><th>Data</th><th>País</th><th>Status</th></tr></thead>`;
+            table.innerHTML = `<thead><tr><th>URL Completa</th><th>Data</th><th>País</th><th>Status</th></tr></thead>`;
             const tbody = document.createElement('tbody');
             resultsToDisplay.forEach(item => {
                 const row = document.createElement('tr');
                 const page = item.page;
                 const date = new Date(item.task.time).toLocaleString('pt-BR');
-                const displayUrl = simplifyFilter.checked ? simplifyUrl(item.task.url) : (item.task.url || 'N/A');
-                row.innerHTML = `<td>${displayUrl}</td><td>${date}</td><td>${page.country || 'N/A'}</td><td class="status-cell" data-url="${item.task.url}"></td>`;
+                row.innerHTML = `<td><a href="${item.task.reportURL}" target="_blank">${item.task.url || 'N/A'}</a></td><td>${date}</td><td>${page.country || 'N/A'}</td><td class="status-cell" data-url="${item.task.url}"></td>`;
                 tbody.appendChild(row);
             });
             table.appendChild(tbody);
@@ -353,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <dt>País</dt> <dd>${page?.country || 'N/A'}</dd>
             <dt>Servidor</dt> <dd>${page?.server || 'N/A'}</dd>
             <dt>ASN</dt> <dd>${page?.asnname || 'N/A'}</dd>
+            <dt>Relatório Completo</dt> <dd><a href="${task?.reportURL}" target="_blank" rel="noopener noreferrer">${task?.reportURL || 'N/A'}</a></dd>
         </dl>`;
     }
 

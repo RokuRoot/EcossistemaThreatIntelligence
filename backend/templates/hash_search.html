@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}Pesquisar Hash{% endblock %}
+
+{% block content %}
+<section id="hash-dashboard">
+     <div class="hero-header">
+        <h1>Busca por Hash</h1>
+        <p>Pesquise por hashes de ficheiros (MD5, SHA1, SHA256) na base de dados do urlscan.io.</p>
+    </div>
+    <div class="search-container">
+        <form id="hash-form">
+            <input type="text" id="hash-input" placeholder="Inserir Hash" required>
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+     <div id="hash-results-area" class="results-area hidden">
+        <div id="hash-loading" class="loading-indicator hidden">
+            <div class="spinner"></div>
+            <p>Buscando...</p>
+        </div>
+        <div class="results-header hidden">
+           <div class="filter-group">
+               <div class="filter-container">
+                   <label class="filter-switch">
+                       <input type="checkbox" id="hash-unique-filter">
+                       <span class="slider"></span>
+                   </label>
+                   <span>Resultados únicos</span>
+               </div>
+               <div class="filter-container">
+                    <select id="hash-protocol-filter" class="protocol-filter">
+                        <option value="all" selected>Todos os Protocolos</option>
+                        <option value="https">Apenas HTTPS</option>
+                        <option value="http">Apenas HTTP</option>
+                    </select>
+               </div>
+           </div>
+           <button id="check-hash-status-btn" class="button-secondary">Verificar Status</button>
+        </div>
+        <div id="hash-result-container" class="card hidden"></div>
+    </div>
+</section>
+{% endblock %}
