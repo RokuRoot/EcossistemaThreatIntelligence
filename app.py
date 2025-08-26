@@ -1,14 +1,17 @@
-# Ficheiro: app.py
+# Ficheiro: app.py (VERSÃO COM PASTA UrlScan)
 
 from flask import Flask, render_template, request, jsonify
 import requests
-import scan_tool_logic
-import hash_search_logic
-import domain_search_logic
 
 # Desativa avisos de SSL Inseguro (apenas para ambiente de desenvolvimento)
 from urllib3.exceptions import InsecureRequestWarning
 requests.packages.urllib3.disable_warnings(category=InsecureRequestWarning)
+
+# --- IMPORTAÇÃO ATUALIZADA ---
+# Agora importamos os módulos a partir do nosso novo pacote "UrlScan"
+from UrlScan import scan_tool_logic
+from UrlScan import hash_search_logic
+from UrlScan import domain_search_logic
 
 
 app = Flask(__name__)
@@ -17,7 +20,10 @@ app = Flask(__name__)
 def index():
     return render_template("index.html")
 
-# --- APIs Existentes ---
+# --- NENHUMA OUTRA ALTERAÇÃO É NECESSÁRIA NO RESTO DO FICHEIRO ---
+# Todas as rotas de API continuam a funcionar como antes, pois os
+# nomes das funções (ex: scan_tool_logic.run_full_scan) permanecem os mesmos.
+
 @app.route("/api/scan", methods=["POST"])
 def perform_scan():
     data = request.get_json()
@@ -51,17 +57,13 @@ def perform_domain_search():
         return jsonify(result), result.get("status_code", 500)
     return jsonify(result)
 
-# --- NOVA API PARA VERIFICAR O STATUS DA URL ---
 @app.route("/api/check_status", methods=["POST"])
 def check_url_status():
     data = request.get_json()
     url_to_check = data.get("url")
-
     if not url_to_check:
         return jsonify({"error": "URL não fornecida."}), 400
-
     try:
-        # Usamos uma requisição HEAD, timeout de 10s, e verify=False para ignorar erros SSL
         response = requests.head(url_to_check, timeout=10, allow_redirects=True, verify=False)
         return jsonify({"status_code": response.status_code})
     except requests.exceptions.Timeout:
