@@ -2,38 +2,40 @@
 
 import { useState } from 'react';
 import axios from 'axios';
+import { useAppContext } from '../context/AppContext';
 import './Search.css';
 
 const API_URL = 'http://127.0.0.1:5000';
 
 const SearchHash = () => {
   const [hash, setHash] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState([]);
-  const [error, setError] = useState('');
+  const {
+    hashSearchResults, setHashSearchResults,
+    hashSearchLoading, setHashSearchLoading,
+    hashSearchError, setHashSearchError
+  } = useAppContext();
   
   const [uniqueFilter, setUniqueFilter] = useState(false);
   const [protocolFilter, setProtocolFilter] = useState('all');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setLoading(true);
-    setResults([]);
-    setError('');
-
+    setHashSearchLoading(true);
+    setHashSearchResults([]);
+    setHashSearchError('');
     try {
       const response = await axios.post(`${API_URL}/api/hash_search`, { hash });
-      setResults(response.data.results || []);
+      setHashSearchResults(response.data.results || []);
     } catch (err) {
-      setError('Ocorreu um erro ao realizar a pesquisa.');
+      setHashSearchError('Ocorreu um erro ao realizar a pesquisa.');
       console.error(err);
     } finally {
-      setLoading(false);
+      setHashSearchLoading(false);
     }
   };
-  
+
   const getFilteredResults = () => {
-    let filtered = results;
+    let filtered = hashSearchResults;
     if (uniqueFilter) {
       const uniqueUrls = new Set();
       filtered = filtered.filter(item => {
@@ -68,23 +70,23 @@ const SearchHash = () => {
             placeholder="Inserir Hash"
             required
           />
-          <button type="submit" disabled={loading}>
-            {loading ? 'A pesquisar...' : 'Pesquisar'}
+          <button type="submit" disabled={hashSearchLoading}>
+            {hashSearchLoading ? 'A pesquisar...' : 'Pesquisar'}
           </button>
         </form>
       </div>
 
       <div className="results-area">
-        {loading && (
+        {hashSearchLoading && (
           <div className="loading-indicator">
             <div className="spinner"></div>
             <p>A pesquisar...</p>
           </div>
         )}
 
-        {error && <p className="error-message">{error}</p>}
+        {hashSearchError && <p className="error-message">{hashSearchError}</p>}
 
-        {results.length > 0 && !loading && (
+        {hashSearchResults.length > 0 && !hashSearchLoading && (
           <>
             <div className="results-header">
               <div className="filter-group">

@@ -2,34 +2,37 @@
 
 import { useState } from 'react';
 import axios from 'axios';
+import { useAppContext } from '../context/AppContext';
 import JsonViewer from '../components/JsonViewer';
 import './ScanDomain.css';
 
-// A URL da nossa API Flask
 const API_URL = 'http://127.0.0.1:5000';
 
 const ScanDomain = () => {
   const [domain, setDomain] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState(null);
-  const [error, setError] = useState('');
+  const { 
+    scanResults, setScanResults,
+    scanLoading, setScanLoading,
+    scanError, setScanError 
+  } = useAppContext();
+
   const [activeTab, setActiveTab] = useState('general');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setLoading(true);
-    setResults(null);
-    setError('');
+    setScanLoading(true);
+    setScanResults(null);
+    setScanError('');
 
     try {
       const response = await axios.post(`${API_URL}/api/scan`, { domain });
-      setResults(response.data);
-      setActiveTab('general'); // Reseta para a aba geral a cada nova análise
+      setScanResults(response.data);
+      setActiveTab('general');
     } catch (err) {
-      setError('Ocorreu um erro ao realizar a análise. Verifique se o backend está a correr.');
+      setScanError('Ocorreu um erro ao realizar a análise. Verifique se o backend está a correr.');
       console.error(err);
     } finally {
-      setLoading(false);
+      setScanLoading(false);
     }
   };
 
@@ -62,23 +65,23 @@ const ScanDomain = () => {
             placeholder="Inserir domínio (ex: google.com)"
             required
           />
-          <button type="submit" disabled={loading}>
-            {loading ? 'A analisar...' : 'Analisar'}
+          <button type="submit" disabled={scanLoading}>
+            {scanLoading ? 'A analisar...' : 'Analisar'}
           </button>
         </form>
       </div>
 
       <div className="results-area">
-        {loading && (
+        {scanLoading && (
           <div className="loading-indicator">
             <div className="spinner"></div>
             <p>A processar, isto pode demorar um minuto...</p>
           </div>
         )}
 
-        {error && <p className="error-message">{error}</p>}
+        {scanError && <p className="error-message">{scanError}</p>}
 
-        {results && (
+        {scanResults && !scanLoading && (
           <div className="report-window">
             <div className="tab-nav">
               <button onClick={() => setActiveTab('general')} className={activeTab === 'general' ? 'active' : ''}>Geral</button>
@@ -88,11 +91,11 @@ const ScanDomain = () => {
               <button onClick={() => setActiveTab('verdicts')} className={activeTab === 'verdicts' ? 'active' : ''}>Vereditos</button>
             </div>
             <div className="tab-content">
-              {activeTab === 'general' && <GeneralInfoTab task={results.task} page={results.page} verdict={results.verdicts?.overall} />}
-              {activeTab === 'page' && <JsonViewer data={results.page} />}
-              {activeTab === 'lists' && <JsonViewer data={results.lists} />}
-              {activeTab === 'stats' && <JsonViewer data={results.stats} />}
-              {activeTab === 'verdicts' && <JsonViewer data={results.verdicts} />}
+              {activeTab === 'general' && <GeneralInfoTab task={scanResults.task} page={scanResults.page} verdict={scanResults.verdicts?.overall} />}
+              {activeTab === 'page' && <JsonViewer data={scanResults.page} />}
+              {activeTab === 'lists' && <JsonViewer data={scanResults.lists} />}
+              {activeTab === 'stats' && <JsonViewer data={scanResults.stats} />}
+              {activeTab === 'verdicts' && <JsonViewer data={scanResults.verdicts} />}
             </div>
           </div>
         )}

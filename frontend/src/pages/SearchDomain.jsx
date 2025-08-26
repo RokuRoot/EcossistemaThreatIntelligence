@@ -1,40 +1,41 @@
 // Ficheiro: frontend/src/pages/SearchDomain.jsx
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
-import './Search.css'; // Usaremos um CSS partilhado
+import { useAppContext } from '../context/AppContext';
+import './Search.css';
 
 const API_URL = 'http://127.0.0.1:5000';
 
 const SearchDomain = () => {
   const [domain, setDomain] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState([]);
-  const [error, setError] = useState('');
+  const {
+    domainSearchResults, setDomainSearchResults,
+    domainSearchLoading, setDomainSearchLoading,
+    domainSearchError, setDomainSearchError
+  } = useAppContext();
   
-  // Estado para os filtros
   const [uniqueFilter, setUniqueFilter] = useState(false);
   const [protocolFilter, setProtocolFilter] = useState('all');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setLoading(true);
-    setResults([]);
-    setError('');
-
+    setDomainSearchLoading(true);
+    setDomainSearchResults([]);
+    setDomainSearchError('');
     try {
       const response = await axios.post(`${API_URL}/api/domain_search`, { domain });
-      setResults(response.data.results || []);
+      setDomainSearchResults(response.data.results || []);
     } catch (err) {
-      setError('Ocorreu um erro ao realizar a pesquisa.');
+      setDomainSearchError('Ocorreu um erro ao realizar a pesquisa.');
       console.error(err);
     } finally {
-      setLoading(false);
+      setDomainSearchLoading(false);
     }
   };
   
   const getFilteredResults = () => {
-    let filtered = results;
+    let filtered = domainSearchResults;
     if (uniqueFilter) {
       const uniqueUrls = new Set();
       filtered = filtered.filter(item => {
@@ -69,23 +70,23 @@ const SearchDomain = () => {
             placeholder="Inserir domínio (ex: google.com)"
             required
           />
-          <button type="submit" disabled={loading}>
-            {loading ? 'A pesquisar...' : 'Pesquisar'}
+          <button type="submit" disabled={domainSearchLoading}>
+            {domainSearchLoading ? 'A pesquisar...' : 'Pesquisar'}
           </button>
         </form>
       </div>
 
       <div className="results-area">
-        {loading && (
+        {domainSearchLoading && (
           <div className="loading-indicator">
             <div className="spinner"></div>
             <p>A pesquisar...</p>
           </div>
         )}
 
-        {error && <p className="error-message">{error}</p>}
+        {domainSearchError && <p className="error-message">{domainSearchError}</p>}
 
-        {results.length > 0 && !loading && (
+        {domainSearchResults.length > 0 && !domainSearchLoading && (
           <>
             <div className="results-header">
               <div className="filter-group">
